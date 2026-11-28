@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml" fx:controller="mcsrstats.MainController">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <HBox spacing="10">
+        <TextField fx:id="nameField" promptText="Player name" HBox.hgrow="ALWAYS"/>
+        <ChoiceBox fx:id="modeBox"/>
+        <TextField fx:id="amountField" promptText="Amount" prefWidth="80"/>
+        <Button fx:id="searchButton" text="Search" onAction="#onSearch"/>
+    </HBox>
+
+    <Label fx:id="statusLabel"/>
+    <TextArea fx:id="outputArea" editable="false" VBox.vgrow="ALWAYS"/>
+</VBox>
