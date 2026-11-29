@@ -7,6 +7,7 @@ import mcsrstats.model.UserProfile;
 import mcsrstats.model.PlayerStats;
 import mcsrstats.stats.MatchFilter;
 import mcsrstats.stats.StatsCalculator;
+import mcsrstats.model.MatchDetail;
 
 import java.io.IOException;
 import java.net.URI;
@@ -69,6 +70,10 @@ public class ApiClient {
             }
         }
         return all;
+    }
+    public MatchDetail getMatchDetail(int id) throws IOException, InterruptedException {
+        JsonNode data = get("/matches/" + id);
+        return mapper.treeToValue(data, MatchDetail.class);
     }
 
     // Requests the data

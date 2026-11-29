@@ -8,12 +8,15 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import mcsrstats.api.ApiClient;
+import mcsrstats.model.MatchDetail;
 import mcsrstats.model.MatchInfo;
 import mcsrstats.model.PlayerStats;
 import mcsrstats.model.UserProfile;
+import mcsrstats.stats.ImprovementAnalyzer;
 import mcsrstats.stats.MatchFilter;
 import mcsrstats.stats.StatsCalculator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainController {
@@ -27,7 +30,6 @@ public class MainController {
 
     private final ApiClient client = new ApiClient();
 
-    // runs automatically after the FXML loads
     @FXML
     private void initialize() {
         modeBox.getItems().addAll("Last X games", "Last X days");
@@ -59,7 +61,7 @@ public class MainController {
         statusLabel.setText("Loading...");
         outputArea.clear();
 
-        // network calls run on a background thread so the window doesn't freeze
+        // Stops window freezing
         Task<String> task = new Task<>() {
             @Override
             protected String call() throws Exception {
@@ -70,7 +72,15 @@ public class MainController {
                         : client.getMatches(name, amount);
 
                 PlayerStats stats = StatsCalculator.calculate(user, selected);
-                return formatStats(user, stats);
+
+                // tips need the detailed match data, capped to protect the rate limit
+                List<MatchDetail> details = new ArrayList<>();
+                for (MatchInfo match : selected.subList(0, Math.min(selected.size(), 100))) {
+                    details.add(client.getMatchDetail(match.id()));
+                }
+                List<String> tips = ImprovementAnalyzer.getTips(user, details);
+
+                return formatStats(user, stats) + formatTips(tips);
             }
         };
 
@@ -102,5 +112,16 @@ public class MainController {
                 + "Forfeits: " + stats.forfeits() + "\n"
                 + "Average win time: " + StatsCalculator.formatTime(stats.avgWinTimeMs()) + "\n"
                 + "Best time: " + StatsCalculator.formatTime(stats.bestTimeMs()) + "\n";
+    }
+
+    private String formatTips(List<String> tips) {
+        if (tips.isEmpty()) {
+            return "\nNot enough data for tips yet. Try more games.\n";
+        }
+        StringBuilder sb = new StringBuilder("\nAreas to improve (vs opponents):\n");
+        for (String tip : tips) {
+            sb.append(tip).append("\n");
+        }
+        return sb.toString();
     }
 }
