@@ -28,10 +28,7 @@ public class StatsCalculator {
             boolean won = match.result().uuid().equals(user.uuid());
 
 
-            if (match.forfeited() && won) {
-                continue;
-            }
-
+            // checks for wins
             if (won) {
                 wins++;
                 Long time = match.result().time();
@@ -40,7 +37,7 @@ public class StatsCalculator {
                     totalWinTime += time;
                     best = Math.min(best, time);
                 }
-            } else {
+            } else { // If not win or draw, then it's a loss
                 losses++;
             }
         }

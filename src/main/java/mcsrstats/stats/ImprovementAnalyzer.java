@@ -19,6 +19,7 @@ public class ImprovementAnalyzer {
     private record Split(String name, String start, String end, Kind kind) {
     }
 
+    // List of all the splits, their start and end (for time calculation), and type (only for first 3 splits, others none)
     private static final List<Split> SPLITS = List.of(
             new Split("Overworld", "start", "story.enter_the_nether", Kind.OVERWORLD),
             new Split("Finding the bastion", "story.enter_the_nether", "nether.find_bastion", Kind.BASTION),
@@ -40,10 +41,14 @@ public class ImprovementAnalyzer {
             this.label = label;
         }
 
+
+
         double average() {
             return (double) total / count;
         }
 
+
+        // Tip format
         String describe() {
             return label.isEmpty() ? split : split + " on " + label;
         }
@@ -54,6 +59,8 @@ public class ImprovementAnalyzer {
         return Math.max(1, Math.min(5, games / 10));
     }
 
+
+    // Figures out which tips are shown, split, type (if needed), time lost on average, over how many games
     public static List<String> getTips(UserProfile user, List<MatchDetail> details) {
         Map<String, Group> groups = new HashMap<>();
 
@@ -138,6 +145,7 @@ public class ImprovementAnalyzer {
         return map;
     }
 
+    // Calculates how long the split it
     private static Long splitTime(Map<String, Long> events, Split split) {
         Long begin = events.get(split.start());
         Long end = events.get(split.end());
@@ -147,6 +155,7 @@ public class ImprovementAnalyzer {
         return end - begin;
     }
 
+    // Looks for overworld and bastion type (other splits don't have a type in the same manner)
     private static String label(MatchDetail match, Split split) {
         return switch (split.kind()) {
             case OVERWORLD -> cleanText(match.seedType()) + " seeds";

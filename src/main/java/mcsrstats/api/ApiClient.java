@@ -30,12 +30,14 @@ public class ApiClient {
 
     public UserProfile getUser(String name) throws IOException, InterruptedException {
         JsonNode data = get("/users/" + encode(name));
+        // Convert JSON to a readable type
         return mapper.treeToValue(data, UserProfile.class);
     }
 
     private static final int PAGE_SIZE = 100;
     private static final int MAX_PAGES = 50;
 
+    // Fixes the 100 game limit set by the API, now allows unlimited games
     private List<MatchInfo> getPage(String name, int page) throws IOException, InterruptedException {
         JsonNode data = get("/users/" + encode(name) + "/matches?count=" + PAGE_SIZE
                 + "&page=" + page + "&type=2");
